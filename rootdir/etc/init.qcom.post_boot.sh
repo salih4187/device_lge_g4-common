@@ -45,206 +45,63 @@ esac
 target=`getprop ro.board.platform`
 case "$target" in
     "msm8992")
-        touch /dev/soundtrigger_dma_drv
-        chmod 0660 /dev/soundtrigger_dma_drv
-        chown media:media /dev/soundtrigger_dma_drv
-        touch /dev/socket/perfd
-        chmod 0777 /dev/socket/perfd
-
-        # Temporarily disable thermal core control to switch governors cleanly
+        # disable thermal bcl hotplug to switch governor
         echo 0 > /sys/module/msm_thermal/core_control/enabled
-
-        for mode in /sys/devices/soc.0/qcom,bcl.*/mode
-        do
-            echo -n disable > $mode
-        done
-        for hotplug_mask in /sys/devices/soc.0/qcom,bcl.*/hotplug_mask
-        do
-            bcl_hotplug_mask=`cat $hotplug_mask`
-            echo 0 > $hotplug_mask
-        done
-        for hotplug_soc_mask in /sys/devices/soc.0/qcom,bcl.*/hotplug_soc_mask
-        do
-            bcl_soc_hotplug_mask=`cat $hotplug_soc_mask`
-            echo 0 > $hotplug_soc_mask
-        done
-        for mode in /sys/devices/soc.0/qcom,bcl.*/mode
-        do
-            echo -n enable > $mode
-        done
-
-# Available CPU Freqs in kernel
-# Little: 384000 460800 600000 672000 787200 864000 960000 1248000 1440000
-# Big: 384000 480000 633600 768000 864000 960000 1248000 1344000 1440000 1536000 1632000 1689600 1824000
-
-# configure governor settings for little cluster
-        echo schedutil > /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor
-        echo 500 > /sys/devices/system/cpu/cpufreq/schedutil/up_rate_limit_us
-        echo 3000 > /sys/devices/system/cpu/cpufreq/schedutil/down_rate_limit_us
-        echo 85 > /sys/devices/system/cpu/cpufreq/schedutil/hispeed_load
-        echo 600000 > /sys/devices/system/cpu/cpu0/cpufreq/scaling_min_freq
-        echo 1440000 > /sys/devices/system/cpu/cpu0/cpufreq/schedutil/hispeed_freq      #Core 4 Maximum Frequency = 1440MHz
-
-# online CPU4
+        echo -n disable > /sys/devices/soc.*/qcom,bcl.*/mode
+        bcl_hotplug_mask=`cat /sys/devices/soc.*/qcom,bcl.*/hotplug_mask`
+        echo 0 > /sys/devices/soc.*/qcom,bcl.*/hotplug_mask
+        bcl_soc_hotplug_mask=`cat /sys/devices/soc.*/qcom,bcl.*/hotplug_soc_mask`
+        echo 0 > /sys/devices/soc.*/qcom,bcl.*/hotplug_soc_mask
+        echo -n enable > /sys/devices/soc.*/qcom,bcl.*/mode
+        echo 0 > /sys/module/lpm_levels/parameters/sleep_disabled
+        # configure governor settings for little cluster
+        echo "interactive" > /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor
+        echo 1 > /sys/devices/system/cpu/cpu0/cpufreq/interactive/use_sched_load
+        echo 1 > /sys/devices/system/cpu/cpu0/cpufreq/interactive/use_migration_notif
+        echo 19000 > /sys/devices/system/cpu/cpu0/cpufreq/interactive/above_hispeed_delay
+        echo 90 > /sys/devices/system/cpu/cpu0/cpufreq/interactive/go_hispeed_load
+        echo 20000 > /sys/devices/system/cpu/cpu0/cpufreq/interactive/timer_rate
+        echo 960000 > /sys/devices/system/cpu/cpu0/cpufreq/interactive/hispeed_freq
+        echo 1 > /sys/devices/system/cpu/cpu0/cpufreq/interactive/io_is_busy
+        echo 80 > /sys/devices/system/cpu/cpu0/cpufreq/interactive/target_loads
+        echo 40000 > /sys/devices/system/cpu/cpu0/cpufreq/interactive/min_sample_time
+        echo 80000 > /sys/devices/system/cpu/cpu0/cpufreq/interactive/max_freq_hysteresis
+        echo 384000 > /sys/devices/system/cpu/cpu0/cpufreq/scaling_min_freq
+        # online CPU4
         echo 1 > /sys/devices/system/cpu/cpu4/online
-
-# configure governor settings for big cluster
-        echo schedutil > /sys/devices/system/cpu/cpu4/cpufreq/scaling_governor
-        echo 500 > /sys/devices/system/cpu/cpufreq/schedutil/up_rate_limit_us
-        echo 3000 > /sys/devices/system/cpu/cpufreq/schedutil/down_rate_limit_us
-        echo 85 > /sys/devices/system/cpu/cpufreq/schedutil/hispeed_load
+        # configure governor settings for big cluster
+        echo "interactive" > /sys/devices/system/cpu/cpu4/cpufreq/scaling_governor
+        echo 1 > /sys/devices/system/cpu/cpu4/cpufreq/interactive/use_sched_load
+        echo 1 > /sys/devices/system/cpu/cpu4/cpufreq/interactive/use_migration_notif
+        echo 19000 > /sys/devices/system/cpu/cpu4/cpufreq/interactive/above_hispeed_delay
+        echo 90 > /sys/devices/system/cpu/cpu4/cpufreq/interactive/go_hispeed_load
+        echo 20000 > /sys/devices/system/cpu/cpu4/cpufreq/interactive/timer_rate
+        echo 1536000 > /sys/devices/system/cpu/cpu4/cpufreq/interactive/hispeed_freq
+        echo 1 > /sys/devices/system/cpu/cpu4/cpufreq/interactive/io_is_busy
+        echo 85 > /sys/devices/system/cpu/cpu4/cpufreq/interactive/target_loads
+        echo 40000 > /sys/devices/system/cpu/cpu4/cpufreq/interactive/min_sample_time
+        echo 80000 > /sys/devices/system/cpu/cpu4/cpufreq/interactive/max_freq_hysteresis
         echo 384000 > /sys/devices/system/cpu/cpu4/cpufreq/scaling_min_freq
-        echo 1824000 > /sys/devices/system/cpu/cpu4/cpufreq/schedutil/hispeed_freq      #Core 5 Maximum Frequency = 1824MHz
-
-# plugin remaining A57s
+        # re-enable thermal and BCL hotplug
+        echo 1 > /sys/module/msm_thermal/core_control/enabled
+        echo -n disable > /sys/devices/soc.*/qcom,bcl.*/mode
+        echo $bcl_hotplug_mask > /sys/devices/soc.*/qcom,bcl.*/hotplug_mask
+        echo $bcl_soc_hotplug_mask > /sys/devices/soc.*/qcom,bcl.*/hotplug_soc_mask
+        echo -n enable > /sys/devices/soc.*/qcom,bcl.*/mode
+        # plugin remaining A57s
         echo 1 > /sys/devices/system/cpu/cpu5/online
-
-# Sheduler tuning
-        echo 75  > /proc/sys/kernel/sched_upmigrate
-        echo 80  > /proc/sys/kernel/sched_downmigrate
-        echo 9   > /proc/sys/kernel/sched_upmigrate_min_nice
-        echo 85 > /proc/sys/kernel/sched_wakeup_load_threshold
-        echo 20  > /proc/sys/kernel/sched_small_task
-        echo 1   > /proc/sys/kernel/sched_migration_fixup
-
-# Setup uclamp
-        echo 5 > /dev/cpuctl/background/cpu.uclamp.max
-        echo 30 > /dev/cpuctl/system-background/cpu.uclamp.max
-        echo 50 > /dev/cpuctl/foreground/cpu.uclamp.max
-        echo 24 > /dev/cpuctl/foreground/cpu.uclamp.min
-        echo 5 > /dev/cpuctl/dex2oat/cpu.uclamp.max
-        echo max > /dev/cpuctl/top-app/cpu.uclamp.min
-        echo 1 > /dev/cpuctl/top-app/cpu.uclamp.latency_sensitive
-        echo max > /dev/cpuctl/camera-daemon/cpu.uclamp.min
-        echo 1 > /dev/cpuctl/camera-daemon/cpu.uclamp.latency_sensitive
-
-    #Tune ZRAM
-        echo 80 > /proc/sys/vm/swappiness
-        echo 1 >  /proc/sys/vm/overcommit_memory
-        echo 1 >  /proc/sys/vm/page-cluster
-
-    # VM tuning
-        echo 5 > /proc/sys/vm/dirty_background_ratio
-        echo 15 > /proc/sys/vm/dirty_ratio
-        echo 1500 > /proc/sys/vm/dirty_expire_centisecs
-        echo 1000 > /proc/sys/vm/dirty_writeback_centisecs
-
-    # VM cache behaviour
-        echo 0 > /proc/sys/vm/page_cluster
-        echo 1 > /proc/sys/vm/stat_interval
-        echo 80 > /proc/sys/vm/vfs_cache_pressure
-
-    # PSI / memory pressure tuning
-        echo 32768 > /proc/sys/vm/extra_free_kbytes
-
-    # Set allocstall_threshold to 0 (optimized for PSI)
-        echo 0 > /sys/module/vmpressure/parameters/allocstall_threshold
-
-    # Minimum free memory before reclaim kicks in
-        echo 16384 > /proc/sys/vm/min_free_kbytes
-
-    # Set IO Scheduler parameter
-        echo maple > /sys/block/mmcblk0/queue/scheduler
-
-        echo 2 > /sys/block/mmcblk0/queue/iosched/writes_starved
-        echo 200 > /sys/block/mmcblk0/queue/iosched/sync_read_expire
-        echo 450 > /sys/block/mmcblk0/queue/iosched/sync_write_expire
-        echo 300 > /sys/block/mmcblk0/queue/iosched/async_read_expire
-        echo 700 > /sys/block/mmcblk0/queue/iosched/async_write_expire
-        echo 8 > /sys/block/mmcblk0/queue/iosched/fifo_batch
-        echo 10 > /sys/block/mmcblk0/queue/iosched/sleep_latency_multiple
-        echo 1 > /sys/block/mmcblk0/queue/iosched/suspend_starved_limit
-
-        echo 70 > /sys/block/mmcblk0/queue/iosched/read_bias_pct
-        echo 30 > /sys/block/mmcblk0/queue/iosched/write_bias_pct
-        echo 128 > /sys/block/mmcblk0/queue/read_ahead_kb
-        echo 64 > /sys/block/mmcblk0/queue/nr_requests
-        echo 1 > /sys/block/mmcblk0/queue/rq_affinity
-        echo 0 > /sys/block/mmcblk0/queue/nomerges
-        echo 0 > /sys/block/mmcblk0/queue/rotational
-
-       echo maple > /sys/block/mmcblk1/queue/scheduler
-
-       echo 1 > /sys/block/mmcblk1/queue/iosched/writes_starved
-       echo 250 > /sys/block/mmcblk1/queue/iosched/sync_read_expire
-       echo 500 > /sys/block/mmcblk1/queue/iosched/sync_write_expire
-       echo 400 > /sys/block/mmcblk1/queue/iosched/async_read_expire
-       echo 800 > /sys/block/mmcblk1/queue/iosched/async_write_expire
-       echo 8 > /sys/block/mmcblk1/queue/iosched/fifo_batch
-       echo 10 > /sys/block/mmcblk1/queue/iosched/sleep_latency_multiple
-       echo 1 > /sys/block/mmcblk0/queue/iosched/suspend_starved_limit
-
-       echo 256 > /sys/block/mmcblk1/queue/read_ahead_kb
-       echo 32 > /sys/block/mmcblk1/queue/nr_requests
-       echo 1 > /sys/block/mmcblk1/queue/rq_affinity
-       echo 0 > /sys/block/mmcblk1/queue/nomerges
-       echo 0 > /sys/block/mmcblk1/queue/rotational
-
-        #enable rps static configuration
-        echo 8 >  /sys/class/net/rmnet_ipa0/queues/rx-0/rps_cpus
+        # input boost configuration
+        echo 0:1248000 > /sys/module/cpu_boost/parameters/input_boost_freq
+        echo 40 > /sys/module/cpu_boost/parameters/input_boost_ms
+        # Enable task migration fixups in the scheduler
+        echo 1 > /proc/sys/kernel/sched_migration_fixup
         for devfreq_gov in /sys/class/devfreq/qcom,cpubw*/governor
         do
             echo "bw_hwmon" > $devfreq_gov
         done
-		for devfreq_gov in /sys/class/devfreq/qcom,mincpubw*/governor
-        do
-            echo "cpufreq" > $devfreq_gov
-        done
-
-	# Set Memory parameters
-        configure_memory_parameters
-        restorecon -R /sys/devices/system/cpu
-
-	    # Enable CPU retention
-	    echo 1 > /sys/module/lpm_levels/system/a53/cpu0/retention/idle_enabled
-	    echo 1 > /sys/module/lpm_levels/system/a53/cpu1/retention/idle_enabled
-	    echo 1 > /sys/module/lpm_levels/system/a53/cpu2/retention/idle_enabled
-	    echo 1 > /sys/module/lpm_levels/system/a53/cpu3/retention/idle_enabled
-	    echo 1 > /sys/module/lpm_levels/system/a57/cpu4/retention/idle_enabled
-	    echo 1 > /sys/module/lpm_levels/system/a57/cpu5/retention/idle_enabled
-
-	    # Enable L2 retention
-	    echo 1 > /sys/module/lpm_levels/system/a53/a53-l2-retention/idle_enabled
-	    echo 0 > /sys/module/lpm_levels/system/a57/a57-l2-retention/idle_enabled
-
-	    # Enable CPU Standalone Power Collapse
-	    echo "Y" > /sys/module/lpm_levels/system/a53/cpu0/standalone_pc/idle_enabled
-	    echo "Y" > /sys/module/lpm_levels/system/a53/cpu1/standalone_pc/idle_enabled
-	    echo "Y" > /sys/module/lpm_levels/system/a53/cpu2/standalone_pc/idle_enabled
-	    echo "Y" > /sys/module/lpm_levels/system/a53/cpu3/standalone_pc/idle_enabled
-	    echo "N" > /sys/module/lpm_levels/system/a57/cpu4/standalone_pc/idle_enabled
-	    echo "N" > /sys/module/lpm_levels/system/a57/cpu5/standalone_pc/idle_enabled
-
-	    # Suspend behavior (battery-optimized
-	    echo "Y" > /sys/module/lpm_levels/system/a53/cpu0/standalone_pc/suspend_enabled
-	    echo "Y" > /sys/module/lpm_levels/system/a53/cpu1/standalone_pc/suspend_enabled
-	    echo "Y" > /sys/module/lpm_levels/system/a53/cpu2/standalone_pc/suspend_enabled
-	    echo "Y" > /sys/module/lpm_levels/system/a53/cpu3/standalone_pc/suspend_enabled
-	    echo "N" > /sys/module/lpm_levels/system/a57/cpu4/standalone_pc/suspend_enabled
-	    echo "N" > /sys/module/lpm_levels/system/a57/cpu5/standalone_pc/suspend_enabled
-
-        # re-enable thermal and BCL hotplug
-        echo 1 > /sys/module/msm_thermal/core_control/enabled
-        for mode in /sys/devices/soc.0/qcom,bcl.*/mode
-        do
-            echo -n disable > $mode
-        done
-        for hotplug_mask in /sys/devices/soc.0/qcom,bcl.*/hotplug_mask
-        do
-            echo $bcl_hotplug_mask > $hotplug_mask
-        done
-        for hotplug_soc_mask in /sys/devices/soc.0/qcom,bcl.*/hotplug_soc_mask
-        do
-            echo $bcl_soc_hotplug_mask > $hotplug_soc_mask
-        done
-        for mode in /sys/devices/soc.0/qcom,bcl.*/mode
-        do
-            echo -n enable > $mode
-        done
-
-        # Ensure deep sleep allowed
-        echo 0 > /sys/module/lpm_levels/parameters/sleep_disabled
-
+        #enable rps static configuration
+        echo 8 >  /sys/class/net/rmnet_ipa0/queues/rx-0/rps_cpus
+        echo 30 > /proc/sys/kernel/sched_small_task
     ;;
 esac
 
@@ -286,3 +143,10 @@ fi
 # Write heartbeat intervals
 settings put global gcm_heartbeat_interval_ms 900000
 settings put global gcm_heartbeat_interval_ms_wifi 1800000
+
+# Post-setup services
+case "$target" in
+    "msm8909" | "msm8916" | "msm8937" | "msm8952" | "msm8953" | "msm8994" | "msm8992" | "msm8996" | "msm8998" | "sdm660" | "apq8098_latv" | "sdm845" | "sdm710" | "msmnile" | "sdmshrike" |"msmsteppe" | "sm6150" | "kona" | "lito" | "trinket" | "atoll" | "bengal" )
+        setprop vendor.post_boot.parsed 1
+    ;;
+esac
