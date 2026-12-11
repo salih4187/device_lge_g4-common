@@ -28,13 +28,15 @@ TARGET_ARCH := arm64
 TARGET_ARCH_VARIANT := armv8-a
 TARGET_CPU_ABI := arm64-v8a
 TARGET_CPU_ABI2 :=
-TARGET_CPU_VARIANT := kryo
+TARGET_CPU_VARIANT := generic
+TARGET_CPU_VARIANT_RUNTIME := cortex-a57
 
 TARGET_2ND_ARCH := arm
 TARGET_2ND_ARCH_VARIANT := armv8-a
 TARGET_2ND_CPU_ABI := armeabi-v7a
 TARGET_2ND_CPU_ABI2 := armeabi
-TARGET_2ND_CPU_VARIANT := cortex-a53
+TARGET_2ND_CPU_VARIANT := generic
+TARGET_2ND_CPU_VARIANT_RUNTIME := cortex-a53
 
 # Audio
 AUDIO_FEATURE_ENABLED_ACDB_LICENSE := true
@@ -69,14 +71,14 @@ AUDIO_USE_LL_AS_PRIMARY_OUTPUT := true
 
 BOARD_SUPPORTS_SOUND_TRIGGER := true
 BOARD_USES_ALSA_AUDIO := true
+USE_CUSTOM_AUDIO_POLICY := 1
+USE_XML_AUDIO_POLICY_CONF := 1
 BOARD_USES_SRS_TRUEMEDIA := true
 
 DTS_CODEC_M_ := true
 MM_AUDIO_ENABLED_FTM := true
 MM_AUDIO_ENABLED_SAFX := true
 TARGET_USES_QCOM_MM_AUDIO := true
-
-USE_CUSTOM_AUDIO_POLICY := 1
 
 # Bluetooth
 BOARD_HAVE_BLUETOOTH := true
@@ -86,8 +88,6 @@ BOARD_BLUETOOTH_BDROID_BUILDCFG_INCLUDE_DIR := device/lge/g4-common/bluetooth
 
 # Camera
 USE_DEVICE_SPECIFIC_CAMERA := true
-TARGET_CAMERASERVICE_CLOSES_NATIVE_HANDLES := true
-TARGET_HAS_LEGACY_CAMERA_HAL1 := true
 TARGET_USES_MEDIA_EXTENSIONS := true
 TARGET_PROCESS_SDK_VERSION_OVERRIDE := \
     /vendor/bin/mm-qcamera-daemon=24
@@ -96,15 +96,12 @@ TARGET_PROCESS_SDK_VERSION_OVERRIDE := \
 USE_DEVICE_SPECIFIC_DATA_IPA_CFG_MGR := true
 
 # Display
-HAVE_ADRENO_SOURCE:= false
 MAX_EGL_CACHE_KEY_SIZE := 12*1024
 MAX_EGL_CACHE_SIZE := 2048*1024
-USE_OPENGL_RENDERER := true
 TARGET_DISABLE_POSTRENDER_CLEANUP := true
 NUM_FRAMEBUFFER_SURFACE_BUFFERS := 3
 TARGET_MSM8974_1440P_EGL_WORKAROUND := true
 TARGET_USES_C2D_COMPOSITION := true
-TARGET_USES_HWC2 := true
 TARGET_USES_ION := true
 
 # Encryption
@@ -136,13 +133,10 @@ TARGET_NO_RPC := true
 
 # Gralloc
 TARGET_USES_GRALLOC1 := true
-TARGET_ADDITIONAL_GRALLOC_10_USAGE_BITS := 0x2000U | 0x02000000U | 0x02002000U
+TARGET_ADDITIONAL_GRALLOC_10_USAGE_BITS := 0x2000U | 0x02000000U
 
 # HIDL
 DEVICE_MANIFEST_FILE := $(COMMON_PATH)/manifest.xml
-
-# HWUI
-HWUI_COMPILE_FOR_PERF := true
 
 # Init
 TARGET_PLATFORM_DEVICE_BASE := /devices/soc.0/
@@ -165,17 +159,12 @@ TARGET_KERNEL_HEADER_ARCH := arm64
 TARGET_KERNEL_SOURCE := kernel/lge/msm8992
 TARGET_USES_64_BIT_BINDER := true
 BOARD_BOOTIMG_HEADER_VERSION := 0
-#TARGET_KERNEL_USE_CLANG := true
 
 # Keymaster
-TARGET_PROVIDES_KEYMASTER := true
 TARGET_KEYMASTER_WAIT_FOR_QSEE := true
 
 # Legacy memfd
 TARGET_HAS_MEMFD_BACKPORT := true
-
-# Lights
-TARGET_PROVIDES_LIBLIGHT := true
 
 # LineageHW
 BOARD_HARDWARE_CLASS += $(COMMON_PATH)/lineagehw
@@ -185,10 +174,6 @@ BOARD_NFC_CHIPSET := pn547
 BOARD_NFC_HAL_SUFFIX := msm8992
 BOARD_NFC_DEVICE := "/dev/pn547"
 
-# Offline Charger
-WITH_LINEAGE_CHARGER := false
-BOARD_HEALTHD_CUSTOM_CHARGER_RES := $(COMMON_PATH)/charger/images
-
 # Platform
 TARGET_BOARD_PLATFORM := msm8992
 TARGET_BOARD_PLATFORM_GPU := qcom-adreno418
@@ -197,21 +182,16 @@ TARGET_NO_BOOTLOADER := true
 TARGET_USES_QCOM_BSP := true
 
 # Power
-BOARD_CHARGER_DISABLE_INIT_BLANK := true
 BOARD_CHARGER_ENABLE_SUSPEND := false
 BACKLIGHT_PATH := "/sys/class/leds/lcd-backlight/brightness"
 TARGET_TAP_TO_WAKE_NODE := "/sys/devices/virtual/input/lge_touch/tap2wake"
-TARGET_HAS_NO_WLAN_STATS := true
-TARGET_HAS_NO_POWER_STATS := true
-TARGET_BOOTANIMATION_MULTITHREAD_DECODE := true
 TARGET_USES_INTERACTION_BOOST := true
 
-# QCOM
+# Qualcomm Support
 BOARD_USES_QCOM_HARDWARE := true
 BOARD_USES_QC_TIME_SERVICES := true
 
 # RIL
-BOARD_PROVIDES_RILD := true
 BOARD_PROVIDES_LIBRIL := true
 TARGET_PROCESS_SDK_VERSION_OVERRIDE += \
     /vendor/bin/hw/rild=27
@@ -227,7 +207,7 @@ SELINUX_IGNORE_NEVERALLOWS := true
 TARGET_LD_SHIM_LIBS := \
     /system/vendor/lib/libwvm.so|libshims_wvm.so \
     /system/lib64/libmdmcutback.so|libqsap_shim.so \
-    /system/lib/libshim_camera.so:/system/lib/libcamera_client.so|libshim_cameraclient.so \
+    /system/lib/libcamera_client.so|libshim_cameraclient.so \
     /system/vendor/lib/libmmcamera_stillmore_lib.so|/system/lib/libshim_cameraclient.so \
     /system/vendor/lib/hw/camera.msm8992.so|/system/vendor/lib/libfence_shim.so \
     /system/vendor/lib64/lib-rtpcore.so|/system/vendor/lib64/ims_rtp_shim.so \
